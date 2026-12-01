@@ -1,0 +1,20 @@
+<html><head><style>@font-face{font-family:TT;src:url(tiktok700.ttf);font-weight:700}html,body{margin:0;background:#000}</style></head><body><canvas id="c" width="1024" height="1024"></canvas><script>
+(async()=>{
+const BG=location.hash.slice(1);
+await document.fonts.load('700 60px TT');
+const ld=s=>{const i=new Image();i.src=s;return i.decode().then(()=>i)};
+const [img,boom,alien]=await Promise.all([ld(BG),ld('boom.png'),ld('alien.png')]);
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.drawImage(img,0,0,1024,1024);
+const lines=[["Pause: pop",null],["Comment: weird pop",alien],["Share: Big pop",null],["Follow: LOUD POP",boom]];
+const size=76,gap=190,top=512-gap*1.5,es=100,eg=8;
+x.textBaseline='middle';x.lineJoin='round';x.miterLimit=2;x.font=`700 ${size}px TT`;
+lines.forEach((l,i)=>{
+  const y=top+i*gap, tw=x.measureText(l[0]).width, w=tw+(l[1]?eg+es:0), x0=512-w/2;
+  x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=10;x.shadowOffsetY=3;
+  x.strokeStyle='#000';x.lineWidth=size*0.17;x.strokeText(l[0],x0,y);
+  x.shadowColor='transparent';x.fillStyle='#fff';x.fillText(l[0],x0,y);
+  if(l[1]){x.shadowColor='rgba(0,0,0,0.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(l[1],x0+tw+eg,y-es/2-2,es,es);x.shadowColor='transparent';}
+});
+document.title='done';})();
+</script></body></html>
