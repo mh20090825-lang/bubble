@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Stamp captions.txt lines onto base.png (same look as the Caption Batch Maker defaults:
-Classic/Figtree, auto size, 11% outline, centered). Usage: render.py START END  (1-based, inclusive).
+"""Stamp captions.txt lines onto a bubble-wrap background (same look as the Caption Batch Maker defaults:
+Classic/Figtree, auto size, 11% outline, centered). Backgrounds are bg/v01..v10.png (recolored/reframed
+versions of base.png): photos 001-090 use v((N-1)%10+1), photos 091-180 use v((N+4)%10+1) so the two
+pools never share a color on the same day. Usage: render.py START END  (1-based, inclusive).
 Writes s1/NNN.jpg (1024x1024, quality 95). Needs google-chrome and Pillow."""
 import json, os, subprocess, sys, tempfile
 from PIL import Image
@@ -9,8 +11,11 @@ tpl = open(os.path.join(ROOT, "render", "template.html"), encoding="utf-8").read
 caps = [l.strip() for l in open(os.path.join(ROOT, "captions.txt"), encoding="utf-8") if l.strip()]
 start, end = int(sys.argv[1]), int(sys.argv[2])
 os.makedirs(os.path.join(ROOT, "s1"), exist_ok=True)
+def bg_for(n):
+    v = (n - 1) % 10 + 1 if n <= 90 else (n + 4) % 10 + 1
+    return os.path.join(ROOT, "bg", "v%02d.png" % v)
 for n in range(start, end + 1):
-    html = tpl.replace("__CAPTION__", json.dumps(caps[n - 1])).replace("__BASE__", "file://" + os.path.join(ROOT, "base.png"))
+    html = tpl.replace("__CAPTION__", json.dumps(caps[n - 1])).replace("__BASE__", "file://" + bg_for(n))
     for attempt in range(4):
       with tempfile.TemporaryDirectory() as d:
         hp, png = os.path.join(d, "r.html"), os.path.join(d, "o.png")
