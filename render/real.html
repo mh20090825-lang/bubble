@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:TT;src:url(../one/src/tiktok700.ttf);font-weight:700}html,body{margin:0;background:#000}</style></head><body><canvas id="c" width="1024" height="1024"></canvas><script>
+// Renders one slide. window.job = {bg, rot, zoom, ox, oy, flip, grain, sat, lines:[[text, emoji|null]] | caption:string, size}
+const ld=s=>{const i=new Image();i.src=s;return i.decode().then(()=>i)};
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+window.draw=async(j)=>{
+  await document.fonts.load('700 60px TT');
+  const c=document.getElementById('c'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.filter='none';x.clearRect(0,0,1024,1024);
+  const img=await ld(j.bg);
+  x.save();x.filter=`saturate(${j.sat||1}) contrast(${j.con||1}) brightness(${j.bri||1})`;
+  x.translate(512+(j.ox||0),512+(j.oy||0));x.rotate((j.rot||0)*Math.PI/2);if(j.flip)x.scale(-1,1);x.scale(j.zoom||1,j.zoom||1);
+  x.drawImage(img,-512,-512,1024,1024);x.restore();x.filter='none';
+  if(j.grain){const d=x.getImageData(0,0,1024,1024),r=rng(j.seed||1),a=d.data;for(let i=0;i<a.length;i+=4){const n=(r()-0.5)*j.grain;a[i]+=n;a[i+1]+=n;a[i+2]+=n}x.putImageData(d,0,0);
+    const g=x.createRadialGradient(512,512,300,512,512,760);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.28)');x.fillStyle=g;x.fillRect(0,0,1024,1024);}
+  x.textBaseline='middle';x.lineJoin='round';x.miterLimit=2;
+  const emo={boom:j.boom&&await ld(j.boom),alien:j.alien&&await ld(j.alien)};
+  if(j.lines){const size=j.size||74,gap=180,top=512-gap*(j.lines.length-1)/2,es=96,eg=8;x.font=`700 ${size}px TT`;
+    j.lines.forEach((l,i)=>{const y=top+i*gap,tw=x.measureText(l[0]).width,e=l[1]?emo[l[1]]:null,w=tw+(e?eg+es:0),x0=512-w/2;
+      x.strokeStyle='#000';x.lineWidth=size*0.16;x.strokeText(l[0],x0,y);x.fillStyle='#fff';x.fillText(l[0],x0,y);
+      if(e)x.drawImage(e,x0+tw+eg,y-es/2-2,es,es);});}
+  else{let size=j.size||62;x.font=`700 ${size}px TT`;const words=j.caption.split(' '),lines=[];let cur='';
+    for(const w of words){const t=cur?cur+' '+w:w;if(cur&&x.measureText(t).width>820){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+    const lh=size*1.22,y0=(j.ty||512)-lh*(lines.length-1)/2;
+    lines.forEach((l,i)=>{const tw=x.measureText(l).width,x0=512-tw/2,y=y0+i*lh;
+      if(j.box){x.fillStyle='rgba(255,255,255,0.92)';const p=18;x.beginPath();x.roundRect(x0-p,y-lh/2,tw+2*p,lh,12);x.fill();x.fillStyle='#111';x.fillText(l,x0,y);}
+      else{x.strokeStyle='#000';x.lineWidth=size*0.14;x.strokeText(l,x0,y);x.fillStyle='#fff';x.fillText(l,x0,y);}});}
+  return c.toDataURL('image/jpeg',0.92);
+};
+</script></body></html>

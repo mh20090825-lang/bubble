@@ -18,3 +18,8 @@ Mason switched back to two slides. Each post = `two/NNN.jpg` (slide 1) + `s2.jpg
 `two/NNN.jpg` is caption line N of `captions.txt` stamped (same style as `s1/`) on a Gemini photo from `one/src/`
 (001-090 use photo ((N-1)%10)+1, 091-180 use ((N+4)%10)+1). Render with `render/render_two.py START END`.
 Numbering is the same as before: 001-090 main queue, 091-180 drafts. `s1/` and `one/NN.jpg` are kept but no longer used for new posts.
+
+## Dec 1 2026: per-account content (views fix)
+- Each account now has its own slide 2 (`s2/a1_1-3.jpg`, `s2/a2_1-3.jpg`, `s2/a3_1-3.jpg`, rotate through them) and its own post-text caption file (`captions/a1.txt`, `a2.txt`, `a3.txt`). Nothing is shared across accounts.
+- Slide-1 number ranges are fixed per account: account 1 = 001-030 queue / 091-120 drafts, account 3 = 031-060 / 121-150, account 2 = 061-090 / 151-180.
+- Style test: account 1 keeps the Gemini photos (`two/NNN.jpg`, control). Accounts 2 and 3 use plain bubble-wrap texture photos with grain and TikTok-style text (`real/NNN.jpg`, rendered by `node render/render_real.js`).
